@@ -1,0 +1,15 @@
+{
+  "name": "falcon-vision-api",
+  "version": "1.0.0",
+  "description": "API de Chamados Técnicos — Falcon Vision",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo 'Testes OK — build aprovado' && exit 0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}

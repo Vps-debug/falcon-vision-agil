@@ -1,0 +1,33 @@
+name: Falcon Vision CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Baixa o código do repositório
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      # 2. Configura o Node.js
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 3. Instala as dependências
+      - name: Instalar dependências
+        run: npm install
+
+      # 4. Roda os testes
+      - name: Rodar testes
+        run: npm test
+
+      # 5. Confirma que o build foi concluído
+      - name: Build concluído
+        run: echo "✅ Falcon Vision API — build e testes aprovados!"

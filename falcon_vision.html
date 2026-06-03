@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falcon Vision — Chamados Técnicos</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090d;
+  --surface: #0f1117;
+  --card: #141720;
+  --border: #1d2235;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --warn: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --r: 10px;
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.anim { animation: fadeUp .35s ease both; }
+
+/* ── LOGIN ── */
+#login {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: radial-gradient(ellipse 60% 50% at 15% 50%, rgba(59,130,246,.07) 0%, transparent 60%),
+              radial-gradient(ellipse 40% 40% at 85% 20%, rgba(139,92,246,.06) 0%, transparent 50%), var(--bg);
+}
+.login-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 44px 36px; width: 100%; max-width: 420px; position: relative; overflow: hidden;
+  animation: fadeUp .45s ease;
+}
+.login-box::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--purple), var(--accent), var(--green)); }
+
+.brand { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:700; margin-bottom:6px; }
+.brand-icon { width:36px; height:36px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--purple)); display:flex; align-items:center; justify-content:center; font-size:17px; }
+.brand-sub { font-size:13px; color:var(--muted); margin-bottom:32px; }
+
+.tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--card); border-radius:var(--r); padding:4px; margin-bottom:24px; }
+.tab { padding:9px; border:none; background:transparent; color:var(--muted); font-family:var(--font); font-size:13px; font-weight:500; border-radius:7px; cursor:pointer; transition:all .2s; }
+.tab.on { background:var(--accent); color:#fff; font-weight:600; }
+.tab:not(.on):hover { color:var(--text); }
+
+label { display:block; font-size:12px; font-weight:500; color:var(--muted); margin-bottom:5px; }
+input, select, textarea {
+  width:100%; padding:11px 13px; background:var(--card); border:1px solid var(--border); border-radius:var(--r);
+  color:var(--text); font-family:var(--font); font-size:13px; outline:none; transition:border-color .2s;
+}
+input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+select { cursor:pointer; } textarea { resize:vertical; min-height:80px; }
+.fg { margin-bottom:14px; }
+.frow { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.btn { padding:9px 18px; border:none; border-radius:var(--r); font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer; transition:all .15s; }
+.btn-primary { background:var(--accent); color:#fff; width:100%; padding:12px; font-size:14px; margin-top:6px; letter-spacing:.2px; }
+.btn-primary:hover { background:#2563eb; transform:translateY(-1px); }
+.btn-accent { background:var(--accent); color:#fff; }
+.btn-accent:hover { opacity:.85; }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-green { background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.3); color:var(--green); }
+.btn-sm { padding:5px 10px; font-size:12px; }
+
+.hint { text-align:center; margin-top:14px; font-size:12px; color:var(--muted); }
+.hint span { color:var(--accent); }
+
+/* ── APP ── */
+#app { display:none; flex-direction:column; min-height:100vh; }
+
+/* Topbar */
+.topbar {
+  height:54px; background:var(--surface); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 20px; gap:14px; position:sticky; top:0; z-index:100;
+}
+.topbar-brand { font-size:16px; font-weight:700; display:flex; align-items:center; gap:7px; }
+.topbar-brand .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.spacer { flex:1; }
+.role-badge { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; }
+.rb-client { background:rgba(59,130,246,.1); color:var(--accent); border:1px solid rgba(59,130,246,.2); }
+.rb-op { background:rgba(139,92,246,.1); color:#a78bfa; border:1px solid rgba(139,92,246,.2); }
+.avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--accent)); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+.btn-out { padding:5px 11px; background:transparent; border:1px solid var(--border); border-radius:7px; color:var(--muted); font-size:12px; cursor:pointer; transition:all .2s; }
+.btn-out:hover { border-color:var(--red); color:var(--red); }
+
+/* Layout */
+.layout { display:flex; flex:1; }
+
+/* Sidebar */
+.sidebar {
+  width:210px; min-height:calc(100vh - 54px); background:var(--surface);
+  border-right:1px solid var(--border); padding:16px 10px; position:sticky; top:54px; align-self:flex-start; flex-shrink:0;
+}
+.sec-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); padding:0 8px; margin:14px 0 5px; }
+.sec-title:first-child { margin-top:0; }
+.nav-item {
+  display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:8px;
+  font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; transition:all .15s;
+  border:1px solid transparent; margin-bottom:1px;
+}
+.nav-item:hover { background:var(--card); color:var(--text); }
+.nav-item.on { background:rgba(59,130,246,.08); color:var(--accent); border-color:rgba(59,130,246,.15); }
+.nav-item .ni { font-size:15px; width:18px; text-align:center; }
+.nbadge { margin-left:auto; background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:1px 5px; border-radius:8px; }
+
+/* Main */
+.main { flex:1; padding:24px; overflow:auto; }
+.page-head { margin-bottom:22px; }
+.page-title { font-size:22px; font-weight:700; }
+.page-sub { font-size:13px; color:var(--muted); margin-top:3px; }
+
+/* Cards */
+.card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+.card-title { font-size:15px; font-weight:700; margin-bottom:16px; }
+
+/* Stats */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:22px; }
+.stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; position:relative; overflow:hidden; }
+.stat::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; }
+.stat.blue::after { background:var(--accent); }
+.stat.green::after { background:var(--green); }
+.stat.warn::after { background:var(--warn); }
+.stat.purple::after { background:var(--purple); }
+.stat-ico { font-size:20px; margin-bottom:10px; }
+.stat-val { font-family:var(--mono); font-size:28px; font-weight:600; }
+.stat-lbl { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* Two col */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+
+/* Badges */
+.badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+.b-open { background:rgba(59,130,246,.1); color:var(--accent); }
+.b-prog { background:rgba(245,158,11,.1); color:var(--warn); }
+.b-done { background:rgba(34,197,94,.1); color:var(--green); }
+.b-urg { background:rgba(239,68,68,.1); color:var(--red); }
+.b-norm { background:rgba(100,116,139,.1); color:var(--muted); }
+
+/* Table */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--border); }
+td { padding:12px 12px; border-bottom:1px solid rgba(29,34,53,.6); vertical-align:middle; }
+tr:hover td { background:rgba(255,255,255,.015); }
+.tid { font-family:var(--mono); font-weight:600; color:var(--accent); font-size:12px; }
+
+/* Ticket list item */
+.ti { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.ti:last-child { border-bottom:none; }
+.ti-num { font-family:var(--mono); font-size:12px; font-weight:600; color:var(--accent); min-width:55px; }
+.ti-info { flex:1; }
+.ti-title { font-size:13px; font-weight:500; }
+.ti-meta { font-size:12px; color:var(--muted); margin-top:1px; }
+
+/* Chat */
+.chat-wrap { display:flex; flex-direction:column; gap:12px; max-height:330px; overflow-y:auto; margin-bottom:14px; padding:2px; }
+.msg { display:flex; gap:8px; }
+.msg.me { flex-direction:row-reverse; }
+.bubble { max-width:68%; padding:9px 13px; border-radius:12px; font-size:13px; line-height:1.5; }
+.msg:not(.me) .bubble { background:var(--card); border-radius:4px 12px 12px 12px; }
+.msg.me .bubble { background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.2); border-radius:12px 4px 12px 12px; }
+.msg-name { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.chat-row { display:flex; gap:8px; }
+
+/* Tutorial */
+.tut-item { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:14px; cursor:pointer; transition:border-color .2s; margin-bottom:10px; }
+.tut-item:hover { border-color:var(--green); }
+.tut-tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--green); margin-bottom:4px; }
+.tut-item h4 { font-size:14px; font-weight:600; }
+.tut-item p { font-size:12px; color:var(--muted); margin-top:2px; }
+.tut-steps { display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px; }
+
+/* Kanban */
+.kanban { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.kcol { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
+.kcol-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.kcard { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; cursor:pointer; transition:border-color .15s; font-size:13px; }
+.kcard:hover { border-color:var(--accent); }
+.kcard-id { font-family:var(--mono); font-size:11px; color:var(--accent); margin-bottom:3px; }
+
+/* Report rows */
+.rrow { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.rrow:last-child { border-bottom:none; }
+.rkey { color:var(--muted); }
+.rval { font-weight:600; }
+
+/* Modal */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+.overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; animation:fadeUp .25s ease; }
+.modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.modal-title { font-size:18px; font-weight:700; }
+.modal-close { background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; line-height:1; }
+.modal-foot { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+/* Progress */
+.progress { background:var(--border); border-radius:4px; height:5px; margin-top:8px; }
+.progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--purple)); transition:width .5s; }
+
+/* Stars */
+.stars { display:flex; gap:4px; }
+.star { font-size:24px; cursor:pointer; color:var(--border); transition:color .15s; }
+.star.on { color:var(--warn); }
+
+/* Toast */
+.toast { position:fixed; bottom:22px; right:22px; background:var(--green); color:#000; padding:11px 18px; border-radius:9px; font-size:13px; font-weight:600; z-index:999; animation:fadeUp .3s ease; }
+
+/* API status indicator */
+.api-status { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); }
+.api-dot { width:6px; height:6px; border-radius:50%; background:var(--muted); }
+.api-dot.online { background:var(--green); box-shadow:0 0 6px var(--green); }
+.api-dot.offline { background:var(--red); }
+
+/* Responsive */
+@media(max-width:768px) { .sidebar{display:none;} .two-col{grid-template-columns:1fr;} .frow{grid-template-columns:1fr;} .kanban{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <div class="brand"><div class="brand-icon">🦅</div> Falcon Vision</div>
+    <div class="brand-sub">Sistema de Chamados Técnicos</div>
+    <div class="tabs">
+      <button class="tab on" id="tab-c" onclick="setRole('client')">👤 Cliente</button>
+      <button class="tab" id="tab-o" onclick="setRole('operator')">🛠️ Operador</button>
+    </div>
+    <div class="fg"><label>E-mail</label><input type="email" id="l-email" value="cliente@empresa.com"></div>
+    <div class="fg"><label>Senha</label><input type="password" id="l-pass" value="123456"></div>
+    <button class="btn btn-primary" onclick="doLogin()">Entrar →</button>
+    <div class="hint">Demo: <span id="hint-txt">cliente@empresa.com / 123456</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand"><div class="dot"></div>Falcon Vision</div>
+    <div class="spacer"></div>
+    <div class="api-status" id="api-status">
+      <div class="api-dot" id="api-dot"></div>
+      <span id="api-txt">verificando API...</span>
+    </div>
+    <div id="role-badge" class="role-badge rb-client">👤 Cliente</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="avatar" id="user-av">U</div>
+      <span id="user-nm" style="font-size:13px;"></span>
+      <button class="btn-out" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<!-- MODAL: Novo Chamado -->
+<div class="overlay" id="m-chamado">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🎫 Abrir Chamado</div>
+      <button class="modal-close" onclick="closeM('m-chamado')">×</button>
+    </div>
+    <div class="fg"><label>Tipo de Suporte</label>
+      <select id="ch-tipo">
+        <option>Problema Técnico de Hardware</option>
+        <option>Problema de Software / Sistema</option>
+        <option>Dúvida sobre Sistema Interno</option>
+        <option>Solicitação de Instalação</option>
+        <option>Rede / Conectividade</option>
+        <option>Agendamento de Visita Técnica</option>
+      </select>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Módulo / Setor</label>
+        <select id="ch-mod">
+          <option>Financeiro</option><option>Comercial</option><option>RH</option>
+          <option>TI Interna</option><option>Recepção</option><option>Outros</option>
+        </select>
+      </div>
+      <div class="fg"><label>Urgência</label>
+        <select id="ch-urg">
+          <option>Normal</option><option>Alta</option><option>Urgente</option><option>Crítico</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Descrição do Problema</label>
+      <textarea id="ch-desc" placeholder="Descreva o problema detalhadamente..."></textarea>
+    </div>
+    <div class="fg"><label>Agendamento (opcional)</label><input type="datetime-local" id="ch-data"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-chamado')">Cancelar</button>
+      <button class="btn btn-accent" onclick="submitChamado()">Abrir Chamado</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Detalhes -->
+<div class="overlay" id="m-detalhe">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="det-title">Chamado</div>
+      <button class="modal-close" onclick="closeM('m-detalhe')">×</button>
+    </div>
+    <div id="det-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-detalhe')">Fechar</button>
+      <button class="btn btn-accent" id="det-btn">Ação</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Avaliação -->
+<div class="overlay" id="m-aval">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-head">
+      <div class="modal-title">⭐ Avaliar Atendimento</div>
+      <button class="modal-close" onclick="closeM('m-aval')">×</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;text-align:left;">Como foi o seu atendimento?</p>
+    <div class="stars" id="stars" style="justify-content:center;margin-bottom:14px;">
+      <span class="star" onclick="setStar(1)">★</span><span class="star" onclick="setStar(2)">★</span>
+      <span class="star" onclick="setStar(3)">★</span><span class="star" onclick="setStar(4)">★</span>
+      <span class="star" onclick="setStar(5)">★</span>
+    </div>
+    <textarea id="aval-txt" placeholder="Comentário ou sugestão..." style="margin-bottom:4px;"></textarea>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-aval')">Pular</button>
+      <button class="btn btn-accent" onclick="enviarAval()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG DA API ──
+// Altere para o endereço correto se necessário
+const API_URL = 'http://localhost:3000';
+
+// ── STATE ──
+let role = 'client', page = 'dashboard', starVal = 0;
+let tickets = []; // agora vem da API
+let avalTicketId = null;
+
+const USERS = {
+  client:   { email:'cliente@empresa.com',   pass:'123456',   name:'João Silva',    av:'JS' },
+  operator: { email:'operador@falconvision.com', pass:'admin123', name:'Carlos Técnico', av:'CT' }
+};
+
+const tutorials = [
+  { title:'Como reiniciar o roteador', tag:'Rede', desc:'Resolve 90% dos problemas de conexão.', steps:['Desligue da tomada','Aguarde 30 segundos','Ligue e aguarde 1 minuto','Teste a conexão'] },
+  { title:'Limpar cache do navegador', tag:'Software', desc:'Melhora performance e erros em sites.', steps:['Pressione Ctrl+Shift+Del','Selecione "Todo o período"','Marque Cache e Cookies','Clique em Limpar dados'] },
+  { title:'Conectar impressora de rede', tag:'Hardware', desc:'Adicione impressora na rede interna.', steps:['Configurações > Impressoras','Clique em Adicionar','Escolha impressora de rede','Insira o IP do setor de TI'] },
+  { title:'Configurar VPN corporativa', tag:'Rede', desc:'Acesse a rede interna de qualquer lugar.', steps:['Instale o cliente VPN','Informe o servidor VPN','Use suas credenciais corporativas','Conecte e aguarde autenticação'] },
+  { title:'Backup automático de arquivos', tag:'Sistema', desc:'Configure o Windows Backup.', steps:['Configurações > Atualização e Segurança','Clique em Backup','Adicione uma unidade','Ative backups automáticos'] },
+];
+
+let chat = [
+  { from:'Carlos Técnico', text:'Olá! Vi seu chamado. Qual é o modelo do equipamento?', me:false },
+  { from:'Você', text:'Oi Carlos! É um Dell Inspiron 5502.', me:true },
+  { from:'Carlos Técnico', text:'Pode tentar segurar o botão por 10 segundos para forçar o reset?', me:false },
+];
+
+// ── API HELPERS ──
+async function apiFetch(path, options = {}) {
+  try {
+    const res = await fetch(API_URL + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (e) {
+    console.error('API Error:', e);
+    return null;
+  }
+}
+
+async function checkApiStatus() {
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-txt');
+  try {
+    const res = await fetch(API_URL + '/chamados', { signal: AbortSignal.timeout(3000) });
+    if (res.ok) {
+      dot.className = 'api-dot online';
+      txt.textContent = 'API online';
+    } else throw new Error();
+  } catch {
+    dot.className = 'api-dot offline';
+    txt.textContent = 'API offline (modo local)';
+  }
+}
+
+async function loadChamados() {
+  const data = await apiFetch('/chamados');
+  if (data && Array.isArray(data)) {
+    tickets = data;
+  }
+  // Se a API estiver offline, mantém os dados em memória que já existem
+}
+
+// ── HELPERS ──
+const statusLabel = s => s==='open'?'Aberto':s==='progress'?'Em andamento':'Finalizado';
+const statusBadge = s => `<span class="badge b-${s==='open'?'open':s==='progress'?'prog':'done'}">${statusLabel(s)}</span>`;
+const urgBadge    = u => `<span class="badge ${u==='Urgente'||u==='Crítico'?'b-urg':'b-norm'}">${u}</span>`;
+const openM  = id => document.getElementById(id).classList.add('open');
+const closeM = id => document.getElementById(id).classList.remove('open');
+const toast  = msg => { const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); };
+
+// ── AUTH ──
+function setRole(r) {
+  role = r;
+  document.getElementById('tab-c').classList.toggle('on', r==='client');
+  document.getElementById('tab-o').classList.toggle('on', r==='operator');
+  const u = USERS[r];
+  document.getElementById('l-email').value = u.email;
+  document.getElementById('l-pass').value  = u.pass;
+  document.getElementById('hint-txt').textContent = u.email + ' / ' + u.pass;
+}
+
+async function doLogin() {
+  const e=document.getElementById('l-email').value, p=document.getElementById('l-pass').value, u=USERS[role];
+  if (e!==u.email||p!==u.pass) { alert('Credenciais inválidas. Use os dados do demo.'); return; }
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('user-nm').textContent=u.name;
+  document.getElementById('user-av').textContent=u.av;
+  const b=document.getElementById('role-badge');
+  b.textContent=role==='operator'?'🛠️ Operador':'👤 Cliente';
+  b.className='role-badge '+(role==='operator'?'rb-op':'rb-client');
+  checkApiStatus();
+  await loadChamados();
+  renderSidebar(); go('dashboard');
+}
+
+function doLogout() {
+  document.getElementById('login').style.display='flex';
+  document.getElementById('app').style.display='none';
+  setRole('client');
+}
+
+// ── NAVIGATION ──
+const clientNav = [
+  {id:'dashboard',icon:'📊',label:'Painel',sec:'PRINCIPAL'},
+  {id:'chamados',icon:'🎫',label:'Meus Chamados',badge:null},
+  {id:'chat',icon:'💬',label:'Chat com Técnico'},
+  {id:'tutoriais',icon:'📚',label:'Tutoriais',sec:'RECURSOS'},
+  {id:'relatorios',icon:'📈',label:'Relatórios',sec:'CONTA'},
+  {id:'avaliacao',icon:'⭐',label:'Avaliar Atendimento'},
+];
+const opNav = [
+  {id:'dashboard',icon:'📊',label:'Painel',sec:'PRINCIPAL'},
+  {id:'fila',icon:'📋',label:'Fila de Chamados',badge:null},
+  {id:'kanban',icon:'🗂️',label:'Kanban'},
+  {id:'chat',icon:'💬',label:'Chat',sec:'COMUNICAÇÃO'},
+  {id:'relatorios',icon:'📈',label:'Relatórios',sec:'GESTÃO'},
+];
+
+function renderSidebar() {
+  const openCount = tickets.filter(t=>t.status==='open').length;
+  const nav = role==='client'?clientNav:opNav;
+  document.getElementById('sidebar').innerHTML = nav.map(n => {
+    const badge = n.id==='chamados'||n.id==='fila' ? (openCount>0?openCount:null) : n.badge;
+    return (n.sec?`<div class="sec-title">${n.sec}</div>`:'') +
+    `<div class="nav-item" id="nav-${n.id}" onclick="go('${n.id}')">
+      <span class="ni">${n.icon}</span>${n.label}
+      ${badge?`<span class="nbadge">${badge}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function go(p) {
+  page = p;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('on'));
+  const el=document.getElementById('nav-'+p); if(el) el.classList.add('on');
+  await loadChamados(); // sempre busca dados frescos da API ao navegar
+  renderSidebar();
+  document.getElementById('main').innerHTML = role==='client'?clientPage(p):opPage(p);
+  if(p==='chat') { const a=document.getElementById('chat-area'); if(a) a.scrollTop=a.scrollHeight; }
+}
+
+// ── CLIENT PAGES ──
+function clientPage(p) {
+  if(p==='dashboard') return clientDash();
+  if(p==='chamados')  return clientChamados();
+  if(p==='chat')      return renderChat();
+  if(p==='tutoriais') return renderTutoriais();
+  if(p==='relatorios') return renderRelatorios();
+  if(p==='avaliacao') return renderAvaliacao();
+  return '';
+}
+
+function clientDash() {
+  const [op,pr,dn] = ['open','progress','done'].map(s=>tickets.filter(t=>t.status===s).length);
+  const rated = tickets.filter(t=>t.rating);
+  const avg = rated.length ? (rated.reduce((s,t)=>s+t.rating,0)/rated.length).toFixed(1) : '—';
+  return `<div class="page-head anim"><div class="page-title">Bom dia, João! 👋</div><div class="page-sub">Resumo dos seus atendimentos.</div></div>
+  <div class="stats">
+    <div class="stat blue"><div class="stat-ico">🎫</div><div class="stat-val">${op}</div><div class="stat-lbl">Abertos</div></div>
+    <div class="stat warn"><div class="stat-ico">⏳</div><div class="stat-val">${pr}</div><div class="stat-lbl">Em Andamento</div></div>
+    <div class="stat green"><div class="stat-ico">✅</div><div class="stat-val">${dn}</div><div class="stat-lbl">Finalizados</div></div>
+    <div class="stat purple"><div class="stat-ico">⭐</div><div class="stat-val">${avg}</div><div class="stat-lbl">Avaliação Média</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="card-title" style="margin:0;">Chamados Recentes</div>
+        <button class="btn btn-accent btn-sm" onclick="openM('m-chamado')">+ Novo</button>
+      </div>
+      ${tickets.length === 0
+        ? `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Nenhum chamado ainda.</div>`
+        : tickets.slice(0,3).map(t=>`<div class="ti"><div class="ti-num">${t.id}</div><div class="ti-info"><div class="ti-title">${t.tipo}</div><div class="ti-meta">${t.mod} · ${t.data}</div></div>${statusBadge(t.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Ações Rápidas</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-ghost" style="text-align:left;padding:13px;" onclick="openM('m-chamado')">🎫 &nbsp;Abrir Novo Chamado</button>
+        <button class="btn btn-ghost" style="text-align:left;padding:13px;" onclick="go('chat')">💬 &nbsp;Falar com Técnico</button>
+        <button class="btn btn-ghost" style="text-align:left;padding:13px;" onclick="go('tutoriais')">📚 &nbsp;Ver Tutoriais</button>
+        <button class="btn btn-ghost" style="text-align:left;padding:13px;" onclick="go('relatorios')">📈 &nbsp;Meus Relatórios</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function clientChamados() {
+  return `<div class="page-head anim"><div class="page-title">🎫 Meus Chamados</div><div class="page-sub">Acompanhe todos os seus atendimentos.</div></div>
+  <div style="display:flex;gap:10px;margin-bottom:18px;">
+    <button class="btn btn-accent" onclick="openM('m-chamado')">+ Abrir Chamado</button>
+    <select style="width:auto;" onchange="filterTickets(this.value)">
+      <option value="all">Todos os status</option>
+      <option value="open">Abertos</option>
+      <option value="progress">Em andamento</option>
+      <option value="done">Finalizados</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Nº</th><th>Tipo</th><th>Módulo</th><th>Urgência</th><th>Status</th><th>Data</th><th></th></tr></thead>
+      <tbody id="tick-body">${ticketRows(tickets)}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function ticketRows(list) {
+  if(!list.length) return `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px;">Nenhum chamado encontrado.</td></tr>`;
+  return list.map(t=>`<tr>
+    <td class="tid">${t.id}</td><td>${t.tipo}</td>
+    <td style="color:var(--muted);font-size:12px;">${t.mod}</td>
+    <td>${urgBadge(t.urg)}</td><td>${statusBadge(t.status)}</td>
+    <td style="font-size:12px;color:var(--muted);">${t.data}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="viewTicket('${t.id}')">Ver</button></td>
+  </tr>`).join('');
+}
+
+function filterTickets(s) {
+  const el=document.getElementById('tick-body');
+  if(el) el.innerHTML=ticketRows(s==='all'?tickets:tickets.filter(t=>t.status===s));
+}
+
+function renderChat() {
+  return `<div class="page-head anim"><div class="page-title">💬 Chat com Técnico</div><div class="page-sub">Chamado ativo: <strong style="color:var(--accent)">#0042</strong> — Carlos Técnico</div></div>
+  <div class="card" style="max-width:680px;">
+    <div class="chat-wrap" id="chat-area">
+      ${chat.map(m=>`<div class="msg ${m.me?'me':''}"><div>${!m.me?`<div class="msg-name">${m.from}</div>`:''}<div class="bubble">${m.text}</div></div></div>`).join('')}
+    </div>
+    <div class="chat-row">
+      <input id="chat-in" placeholder="Digite sua mensagem..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-accent" onclick="sendChat()">Enviar</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;">📎 Anexar arquivos disponível na versão completa</div>
+  </div>`;
+}
+
+function renderTutoriais() {
+  return `<div class="page-head anim"><div class="page-title">📚 Tutoriais</div><div class="page-sub">Resolva problemas simples sem abrir um chamado.</div></div>
+  ${tutorials.map((t,i)=>`
+    <div class="tut-item" onclick="toggleTut(${i})">
+      <div class="tut-tag">${t.tag}</div>
+      <h4>${t.title}</h4><p>${t.desc}</p>
+      <div id="tut-${i}" class="tut-steps">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;">PASSO A PASSO:</div>
+        ${t.steps.map((s,j)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;font-size:13px;"><span style="background:var(--accent);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">${j+1}</span>${s}</div>`).join('')}
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="event.stopPropagation();openM('m-chamado')">Ainda com problemas? Abrir chamado</button>
+      </div>
+    </div>`).join('')}`;
+}
+
+function renderRelatorios() {
+  const total=tickets.length, done=tickets.filter(t=>t.status==='done').length;
+  const rated=tickets.filter(t=>t.rating);
+  const avg=rated.length?(rated.reduce((s,t)=>s+t.rating,0)/rated.length).toFixed(1):'—';
+  return `<div class="page-head anim"><div class="page-title">📈 Relatórios</div><div class="page-sub">Histórico de atendimentos.</div></div>
+  <div class="stats" style="margin-bottom:20px;">
+    <div class="stat blue"><div class="stat-ico">📊</div><div class="stat-val">${total}</div><div class="stat-lbl">Total</div></div>
+    <div class="stat green"><div class="stat-ico">✅</div><div class="stat-val">${done}</div><div class="stat-lbl">Resolvidos</div></div>
+    <div class="stat warn"><div class="stat-ico">⏱️</div><div class="stat-val">2.4h</div><div class="stat-lbl">Tempo Médio</div></div>
+    <div class="stat purple"><div class="stat-ico">⭐</div><div class="stat-val">${avg}</div><div class="stat-lbl">Satisfação</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Histórico Detalhado</div>
+    ${tickets.length===0?`<div style="color:var(--muted);font-size:13px;">Nenhum chamado registrado.</div>`:tickets.map(t=>`<div class="rrow"><div><div class="tid" style="font-size:13px;">${t.id}</div><div style="font-size:12px;color:var(--muted);">${t.tipo} · ${t.mod}</div></div><div style="text-align:right;">${statusBadge(t.status)}${t.rating?`<div style="font-size:11px;margin-top:3px;color:var(--warn);">${'★'.repeat(t.rating)}</div>`:''}</div></div>`).join('')}
+  </div>`;
+}
+
+function renderAvaliacao() {
+  const done=tickets.filter(t=>t.status==='done');
+  return `<div class="page-head anim"><div class="page-title">⭐ Avaliar Atendimentos</div><div class="page-sub">Sua opinião melhora nosso serviço.</div></div>
+  <div class="card" style="max-width:580px;">
+    ${done.length===0?`<div style="color:var(--muted);font-size:13px;padding:8px 0;">Nenhum chamado finalizado para avaliar.</div>`:done.map(t=>`<div style="padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div class="tid" style="font-size:13px;">${t.id}</div><div style="font-size:13px;">${t.tipo}</div><div style="font-size:12px;color:var(--muted);">Técnico: ${t.tec||'N/A'}</div></div>
+        <div style="text-align:right;">
+          ${t.rating?`<div style="color:var(--warn);font-size:18px;">${'★'.repeat(t.rating)}</div><div style="font-size:11px;color:var(--muted);">Avaliado</div>`:`<button class="btn btn-accent btn-sm" onclick="abrirAval('${t.id}')">Avaliar</button>`}
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── OPERATOR PAGES ──
+function opPage(p) {
+  if(p==='dashboard') return opDash();
+  if(p==='fila')      return renderFila();
+  if(p==='kanban')    return renderKanban();
+  if(p==='chat')      return renderChat();
+  if(p==='relatorios') return renderRelatorios();
+  return '';
+}
+
+function opDash() {
+  const [op,pr,dn] = ['open','progress','done'].map(s=>tickets.filter(t=>t.status===s).length);
+  return `<div class="page-head anim"><div class="page-title">🛠️ Painel do Operador</div><div class="page-sub">Gerenciamento de atendimentos técnicos.</div></div>
+  <div class="stats">
+    <div class="stat blue"><div class="stat-ico">🔵</div><div class="stat-val">${op}</div><div class="stat-lbl">Aguardando</div></div>
+    <div class="stat warn"><div class="stat-ico">⚡</div><div class="stat-val">${pr}</div><div class="stat-lbl">Em Atendimento</div></div>
+    <div class="stat green"><div class="stat-ico">✅</div><div class="stat-val">${dn}</div><div class="stat-lbl">Finalizados</div></div>
+    <div class="stat purple"><div class="stat-ico">⏱️</div><div class="stat-val">2.4h</div><div class="stat-lbl">Tempo Médio</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="card-title" style="margin:0;">Fila de Chamados</div>
+        <button class="btn btn-ghost btn-sm" onclick="go('fila')">Ver todos</button>
+      </div>
+      ${tickets.filter(t=>t.status!=='done').length===0
+        ? `<div style="color:var(--muted);font-size:13px;">Nenhum chamado pendente.</div>`
+        : tickets.filter(t=>t.status!=='done').map(t=>`<div class="ti">
+          <div class="ti-num">${t.id}</div>
+          <div class="ti-info"><div class="ti-title">${t.tipo}</div><div class="ti-meta">${t.cliente} · ${t.mod}</div></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${urgBadge(t.urg)}<button class="btn btn-ghost btn-sm" onclick="viewTicketOp('${t.id}')">Atender</button></div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Desempenho</div>
+      <div class="rrow"><span class="rkey">Chamados hoje</span><span class="rval">${tickets.length}</span></div>
+      <div class="rrow"><span class="rkey">Taxa de resolução</span><span class="rval" style="color:var(--green)">${tickets.length?Math.round(dn/tickets.length*100):0}%</span></div>
+      <div class="rrow"><span class="rkey">Chamados urgentes</span><span class="rval" style="color:var(--red)">${tickets.filter(t=>t.urg==='Urgente'||t.urg==='Crítico').length}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderFila() {
+  return `<div class="page-head anim"><div class="page-title">📋 Fila de Chamados</div><div class="page-sub">Atendimentos por ordem de chegada e urgência.</div></div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Nº</th><th>Cliente</th><th>Tipo</th><th>Módulo</th><th>Urgência</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+      <tbody>${tickets.length===0?`<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px;">Nenhum chamado.</td></tr>`:tickets.map(t=>`<tr>
+        <td class="tid">${t.id}</td><td>${t.cliente}</td>
+        <td style="font-size:12px;">${t.tipo}</td>
+        <td style="font-size:12px;color:var(--muted);">${t.mod}</td>
+        <td>${urgBadge(t.urg)}</td><td>${statusBadge(t.status)}</td>
+        <td style="font-size:12px;color:var(--muted);">${t.data}</td>
+        <td style="display:flex;gap:5px;">
+          <button class="btn btn-ghost btn-sm" onclick="viewTicketOp('${t.id}')">Ver</button>
+          ${t.status==='open'?`<button class="btn btn-green btn-sm" onclick="assumir('${t.id}')">Assumir</button>`:''}
+          ${t.status==='progress'?`<button class="btn btn-accent btn-sm" onclick="finalizar('${t.id}')">Finalizar</button>`:''}
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function renderKanban() {
+  const cols=[{k:'open',l:'Abertos',c:'var(--accent)'},{k:'progress',l:'Em Andamento',c:'var(--warn)'},{k:'done',l:'Finalizados',c:'var(--green)'}];
+  return `<div class="page-head anim"><div class="page-title">🗂️ Kanban</div><div class="page-sub">Visualização por status de atendimento.</div></div>
+  <div class="kanban">
+    ${cols.map(col=>`<div class="kcol">
+      <div class="kcol-title" style="color:${col.c}">${col.l}
+        <span style="background:${col.c}20;padding:1px 7px;border-radius:8px;font-size:11px;">${tickets.filter(t=>t.status===col.k).length}</span>
+      </div>
+      ${tickets.filter(t=>t.status===col.k).map(t=>`<div class="kcard" onclick="viewTicketOp('${t.id}')">
+        <div class="kcard-id">${t.id}</div>
+        <div style="font-size:13px;font-weight:500;">${t.tipo}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">${t.cliente} · ${t.urg}</div>
+        ${t.tec?`<div style="font-size:11px;color:var(--green);margin-top:3px;">👤 ${t.tec}</div>`:''}
+      </div>`).join('')}
+      ${tickets.filter(t=>t.status===col.k).length===0?`<div style="font-size:12px;color:var(--muted);text-align:center;padding:16px 0;">Vazio</div>`:''}
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── INTERACTIONS ──
+async function submitChamado() {
+  const desc=document.getElementById('ch-desc').value;
+  if(!desc.trim()){alert('Por favor, descreva o problema.');return;}
+
+  const novoChamado = {
+    tipo: document.getElementById('ch-tipo').value,
+    mod:  document.getElementById('ch-mod').value,
+    urg:  document.getElementById('ch-urg').value,
+    desc,
+    cliente: 'João Silva',
+    status: 'open',
+    tec: null,
+    data: new Date().toLocaleString('pt-BR').slice(0,14),
+    rating: null
+  };
+
+  // Tenta enviar para a API
+  const resultado = await apiFetch('/chamados', {
+    method: 'POST',
+    body: JSON.stringify(novoChamado)
+  });
+
+  if (resultado) {
+    // API respondeu: usa o id gerado pelo servidor
+    tickets.unshift(resultado);
+    toast('Chamado ' + resultado.id + ' aberto com sucesso!');
+  } else {
+    // API offline: salva localmente com id provisório
+    const nid = '#00' + (43 + Math.floor(Math.random()*10));
+    novoChamado.id = nid;
+    tickets.unshift(novoChamado);
+    toast('Chamado ' + nid + ' aberto (modo local).');
+  }
+
+  closeM('m-chamado');
+  document.getElementById('ch-desc').value='';
+  go(page);
+}
+
+function viewTicket(id) {
+  const t=tickets.find(x=>x.id===id); if(!t) return;
+  document.getElementById('det-title').textContent='Chamado '+t.id;
+  document.getElementById('det-body').innerHTML=`
+    <div class="rrow"><span class="rkey">Tipo</span><span class="rval">${t.tipo}</span></div>
+    <div class="rrow"><span class="rkey">Módulo</span><span class="rval">${t.mod}</span></div>
+    <div class="rrow"><span class="rkey">Urgência</span><span class="rval">${t.urg}</span></div>
+    <div class="rrow"><span class="rkey">Status</span><span class="rval">${statusLabel(t.status)}</span></div>
+    <div class="rrow"><span class="rkey">Técnico</span><span class="rval">${t.tec||'Aguardando'}</span></div>
+    <div style="margin-top:12px;padding:12px;background:var(--card);border-radius:var(--r);">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">DESCRIÇÃO</div>
+      <p style="font-size:13px;">${t.desc}</p>
+    </div>`;
+  const btn=document.getElementById('det-btn');
+  btn.textContent='Ir para o Chat';
+  btn.onclick=()=>{closeM('m-detalhe');go('chat');};
+  openM('m-detalhe');
+}
+
+function viewTicketOp(id) {
+  const t=tickets.find(x=>x.id===id); if(!t) return;
+  document.getElementById('det-title').textContent='Chamado '+t.id;
+  document.getElementById('det-body').innerHTML=`
+    <div class="rrow"><span class="rkey">Cliente</span><span class="rval">${t.cliente}</span></div>
+    <div class="rrow"><span class="rkey">Tipo</span><span class="rval">${t.tipo}</span></div>
+    <div class="rrow"><span class="rkey">Urgência</span><span class="rval">${t.urg}</span></div>
+    <div class="rrow"><span class="rkey">Status</span><span class="rval">${statusLabel(t.status)}</span></div>
+    <div style="margin-top:12px;padding:12px;background:var(--card);border-radius:var(--r);">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">DESCRIÇÃO</div>
+      <p style="font-size:13px;">${t.desc}</p>
+    </div>
+    ${t.status!=='done'?`<div style="margin-top:12px;"><label>Observações do técnico</label><textarea id="op-obs" placeholder="Registre as ações executadas..."></textarea></div>`:''}`;
+  const btn=document.getElementById('det-btn');
+  if(t.status==='open') { btn.textContent='Assumir Chamado'; btn.onclick=()=>{assumir(id);closeM('m-detalhe');}; }
+  else if(t.status==='progress') { btn.textContent='Finalizar'; btn.onclick=()=>{finalizar(id);closeM('m-detalhe');}; }
+  else { btn.textContent='Fechar'; btn.onclick=()=>closeM('m-detalhe'); }
+  openM('m-detalhe');
+}
+
+async function assumir(id) {
+  const resultado = await apiFetch('/chamados/' + encodeURIComponent(id) + '/status', {
+    method: 'PUT',
+    body: JSON.stringify({ status: 'progress', tec: 'Carlos Técnico' })
+  });
+  if (resultado) {
+    const idx = tickets.findIndex(x=>x.id===id);
+    if(idx>=0) tickets[idx] = resultado;
+  } else {
+    // fallback local
+    const t=tickets.find(x=>x.id===id);
+    if(t){t.status='progress';t.tec='Carlos Técnico';}
+  }
+  go(page); toast('Chamado '+id+' assumido!');
+}
+
+async function finalizar(id) {
+  const resultado = await apiFetch('/chamados/' + encodeURIComponent(id) + '/status', {
+    method: 'PUT',
+    body: JSON.stringify({ status: 'done' })
+  });
+  if (resultado) {
+    const idx = tickets.findIndex(x=>x.id===id);
+    if(idx>=0) tickets[idx] = resultado;
+  } else {
+    const t=tickets.find(x=>x.id===id);
+    if(t) t.status='done';
+  }
+  go(page); toast('Chamado '+id+' finalizado!');
+}
+
+function sendChat() {
+  const inp=document.getElementById('chat-in');
+  if(!inp||!inp.value.trim()) return;
+  chat.push({from:'Você',text:inp.value,me:true});
+  inp.value='';
+  const area=document.getElementById('chat-area');
+  if(area) { area.innerHTML=renderChatMsgs(); area.scrollTop=area.scrollHeight; }
+  setTimeout(()=>{
+    chat.push({from:'Carlos Técnico',text:'Entendido! Vou verificar e retorno em breve.',me:false});
+    if(area){area.innerHTML=renderChatMsgs();area.scrollTop=area.scrollHeight;}
+  },1200);
+}
+
+function renderChatMsgs() {
+  return chat.map(m=>`<div class="msg ${m.me?'me':''}"><div>${!m.me?`<div class="msg-name">${m.from}</div>`:''}<div class="bubble">${m.text}</div></div></div>`).join('');
+}
+
+function toggleTut(i) {
+  const el=document.getElementById('tut-'+i);
+  if(el) el.style.display=el.style.display==='block'?'none':'block';
+}
+
+function setStar(n) {
+  starVal=n;
+  document.querySelectorAll('#stars .star').forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+
+function abrirAval(id) {
+  avalTicketId = id;
+  starVal = 0;
+  document.querySelectorAll('#stars .star').forEach(s=>s.classList.remove('on'));
+  openM('m-aval');
+}
+
+async function enviarAval() {
+  if(!starVal){alert('Selecione uma nota.');return;}
+
+  if (avalTicketId) {
+    const resultado = await apiFetch('/chamados/' + encodeURIComponent(avalTicketId) + '/status', {
+      method: 'PUT',
+      body: JSON.stringify({ rating: starVal })
+    });
+    if (resultado) {
+      const idx = tickets.findIndex(x=>x.id===avalTicketId);
+      if(idx>=0) tickets[idx] = resultado;
+    } else {
+      const t = tickets.find(x=>x.id===avalTicketId);
+      if(t) t.rating = starVal;
+    }
+  }
+
+  closeM('m-aval');
+  starVal = 0; avalTicketId = null;
+  toast('Avaliação enviada! Obrigado pelo feedback.');
+  go(page);
+}
+
+// Init
+setRole('client');
+</script>
+</body>
+</html>
